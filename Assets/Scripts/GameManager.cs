@@ -54,7 +54,7 @@ public class GameManager : MonoBehaviour
     void Update()
     {
 
-        Debug.Log(spawnTimer);
+        //Debug.Log(spawnTimer);
 
 
         spawnTimer -= Time.deltaTime;

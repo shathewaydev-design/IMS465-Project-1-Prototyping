@@ -52,6 +52,15 @@ public class Player : MonoBehaviour
     public InputActionReference fire;
     public InputActionReference deadeye;
 
+    // dead eye rotation
+    [SerializeField] private RectTransform crosshair;
+    [SerializeField] private float deadEyeTurnSpeed = 360f;
+    [SerializeField] private Vector3 globalTargetPoint;
+    //[SerializeField] private bool isDeadEyeAiming;
+
+
+
+
     private void Awake()
     {
         Instance = this;
@@ -80,6 +89,12 @@ public class Player : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+
+        if (isShootingSequence)
+        {
+            AimAtTarget(globalTargetPoint);
+        }
+
         //Debug.Log("player health: " + health);
 
         _moveDirection = move.action.ReadValue<Vector3>();
@@ -247,6 +262,111 @@ public class Player : MonoBehaviour
 
     }
 
+    // dead eye rotation
+    private void AimAtTarget(Vector3 targetPoint)
+    {
+
+        // get the crosshair's actual screen position
+        Vector2 crosshairScreenPosition =
+            RectTransformUtility.WorldToScreenPoint(
+                null,
+                crosshair.position
+            );
+
+        // project a ray from the crosshair into the world
+        Ray crosshairRay = playerCamera.GetComponent<Camera>()
+            .ScreenPointToRay(crosshairScreenPosition);
+
+        // calculate direction from camera to enemy
+        Vector3 targetDirection =
+            (targetPoint - playerCamera.position).normalized;
+
+        // calculate the desired world yaw
+        float targetYaw = Mathf.Atan2(
+            targetDirection.x,
+            targetDirection.z
+        ) * Mathf.Rad2Deg;
+
+        // calculate desired camera pitch
+        float horizontalDistance = new Vector2(
+            targetDirection.x,
+            targetDirection.z
+        ).magnitude;
+
+        float targetPitch = -Mathf.Atan2(
+            targetDirection.y,
+            horizontalDistance
+        ) * Mathf.Rad2Deg;
+
+        // rotate player horizontally
+        float currentYaw = rb.rotation.eulerAngles.y;
+
+        float newYaw = Mathf.MoveTowardsAngle(
+            currentYaw,
+            targetYaw,
+            deadEyeTurnSpeed * Time.fixedDeltaTime
+        );
+
+        rb.MoveRotation(Quaternion.Euler(0f, newYaw, 0f));
+
+        // rotate camera vertically
+        cameraPitch = Mathf.MoveTowards(
+            cameraPitch,
+            targetPitch,
+            deadEyeTurnSpeed * Time.fixedDeltaTime
+        );
+
+        playerCamera.localRotation =
+            Quaternion.Euler(cameraPitch, 0f, 0f);
+
+
+
+        //// Get direction from camera to target
+        //Vector3 direction = targetPoint - playerCamera.position;
+
+        //// Calculate desired world rotation
+        //Quaternion targetRotation = Quaternion.LookRotation(direction);
+
+        //// Extract desired yaw and pitch
+        //float targetYaw = targetRotation.eulerAngles.y;
+
+        //float targetPitch = targetRotation.eulerAngles.x;
+        //if (targetPitch > 180f)
+        //    targetPitch -= 360f;
+
+        //// Rotation speed
+        //float turnSpeed = 360f;
+
+        //// Calculate shortest horizontal rotation
+        //float yawDifference = Mathf.DeltaAngle(
+        //    rb.rotation.eulerAngles.y,
+        //    targetYaw
+        //);
+
+        //// Rotate player horizontally
+        //float newYaw = rb.rotation.eulerAngles.y +
+        //               Mathf.Clamp(
+        //                   yawDifference,
+        //                   -turnSpeed * Time.fixedDeltaTime,
+        //                   turnSpeed * Time.fixedDeltaTime
+        //               );
+
+        //rb.MoveRotation(Quaternion.Euler(0f, newYaw, 0f));
+
+        //// Rotate camera vertically
+        //cameraPitch = Mathf.MoveTowards(
+        //    cameraPitch,
+        //    targetPitch,
+        //    turnSpeed * Time.fixedDeltaTime
+        //);
+
+        //playerCamera.localRotation = Quaternion.Euler(cameraPitch, 0f, 0f);
+
+    }
+
+
+
+
 
     private void ShootMarkedEnemy(Enemy enemy)
     {
@@ -259,6 +379,50 @@ public class Player : MonoBehaviour
         Vector3 targetPoint = enemy.transform.position + Vector3.up;
         Vector3 shootDirection = (targetPoint - weaponTip.position).normalized;
 
+        globalTargetPoint = targetPoint;
+
+        // attempt at getting player to face enemy
+        //AimAtTarget(targetPoint);
+
+
+        //// attempt to rotate camera to face enemy
+        //Vector3 dirToTarget = targetPoint - playerCamera.position;
+        //dirToTarget.y = 0f;
+
+        //// get the horizontal direction the crosshair (camera) is currently facing
+        //Vector3 camForward = playerCamera.forward;
+        //camForward.y = 0f;
+
+        //// calculate rotation difference to line up
+        //Quaternion deltaRotation = Quaternion.FromToRotation(camForward, dirToTarget);
+        //Quaternion targetPlayerRotation = deltaRotation * rb.rotation;
+
+        //// attempt smooth rotation of crosshair to enemy
+        //float turnSpeed = 10f;
+        //Quaternion smoothRotation = Quaternion.Slerp(rb.rotation, targetPlayerRotation, turnSpeed * Time.fixedDeltaTime);
+        //rb.MoveRotation(smoothRotation);
+
+
+
+
+
+        //// attempt to rotate player to face enemy
+        //// flatten y axiz so player stays upright
+        //Vector3 lookDirection = shootDirection;
+        //lookDirection.y = 0f;
+
+        //// convert direction vector to quaternion to apply it
+        //Quaternion targetRotation = Quaternion.LookRotation(lookDirection);
+
+        //// attempt smooth rotation
+        //float turnSpeed = 10f;
+        //Quaternion smoothRotation = Quaternion.Slerp(rb.rotation, targetRotation, turnSpeed * Time.fixedDeltaTime);
+        //rb.MoveRotation(smoothRotation);
+
+        //// other option: instant snap rotation if smooth doesn't work (uncomment to use instead)
+        //// rb.MoveRotation(targetRotation);
+
+        // create bullet and launch towards enemy
         GameObject newBullet = Instantiate(
             bullet,
             weaponTip.position,

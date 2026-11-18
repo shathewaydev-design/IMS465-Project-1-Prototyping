@@ -15076,6 +15076,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: -8115294662997727098, guid: 9379453d886ff6740879e082d2b08f5c, type: 3}
     - target: {fileID: 8478740307776390072, guid: e2c04f458c84ecb4aa1422ae2e8e6ba2, type: 3}
+      propertyPath: crosshair
+      value: 
+      objectReference: {fileID: 1472699838}
+    - target: {fileID: 8478740307776390072, guid: e2c04f458c84ecb4aa1422ae2e8e6ba2, type: 3}
       propertyPath: moveSpeed
       value: 2000
       objectReference: {fileID: 0}
