@@ -24,8 +24,15 @@ public class Enemy : MonoBehaviour
     private float attackTimer = 5f;
 
     private bool isDead;
+    private bool isAttacking;
 
     [SerializeField] private AudioClip gunShot;
+
+    // LAST UPDATE - PROPER ENEMY ROTATION
+    [SerializeField] private float rotationSpeed = 360f;
+    [SerializeField] private float rotationOffset = 120f;
+
+    private Quaternion targetRotation;
 
 
     private void Awake()
@@ -40,6 +47,7 @@ public class Enemy : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         animator.SetBool("isRunning", true);
         isDead = false;
+        isAttacking = false;
     }
 
     // Update is called once per frame
@@ -53,21 +61,44 @@ public class Enemy : MonoBehaviour
             return;
         }
 
+        if (isAttacking) // Or whatever condition determines when the enemy should face the player
+        {
+            RotateTowardsPlayer();
+        }
+
         if (Vector3.Distance(transform.position, player.transform.position) <= attackDistance)
         {
             animator.SetBool("isRunning", false);
             animator.SetTrigger("Shooting");
             Attack();
+            isAttacking = true;
         } 
         else
         {
             agent.isStopped = false;
             animator.SetBool("isRunning", true);
             agent.SetDestination(player.transform.position);
+            isAttacking = false;
 
         }
 
 
+    }
+
+    // LAST UPDATE - PROPER ENEMY ROTATION
+    private void RotateTowardsPlayer()
+    {
+        Vector3 playerDirection = player.position - transform.position;
+        playerDirection.y = 0f; // prevent tilting up or down
+
+        targetRotation = Quaternion.LookRotation(playerDirection);
+        targetRotation *= Quaternion.Euler(0f, rotationOffset, 0f);
+
+        transform.rotation = Quaternion.RotateTowards(
+            transform.rotation,
+            targetRotation,
+            rotationSpeed * Time.deltaTime
+        );
     }
 
 
@@ -89,7 +120,7 @@ public class Enemy : MonoBehaviour
 
 
         Vector3 playerDirection = (player.position - weaponTip.position).normalized;
-        transform.rotation = Quaternion.LookRotation(playerDirection);
+        //transform.rotation = Quaternion.LookRotation(playerDirection);
 
         Ray ray = new Ray(weaponTip.position, playerDirection);
         Vector3 targetPoint;
@@ -114,7 +145,7 @@ public class Enemy : MonoBehaviour
             targetPoint = ray.GetPoint(100f);
         }
 
-
+        
         //Vector3 playerDirection = (targetPoint - weaponTip.position).normalized;
         //Quaternion.LookRotation(playerDirection);
 

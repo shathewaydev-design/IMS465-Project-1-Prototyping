@@ -263,7 +263,9 @@ MonoBehaviour:
   bulletSpeed: 20
   attackDistance: 5
   attackCooldown: 1.5
-  gunShot: {fileID: 0}
+  gunShot: {fileID: 8300000, guid: f1fba700b1517c042ae90058ddc64c97, type: 3}
+  rotationSpeed: 360
+  rotationOffset: 60
 --- !u!82 &6263262398131707606
 AudioSource:
   m_ObjectHideFlags: 0
